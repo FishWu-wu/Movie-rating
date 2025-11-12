@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>耿丹电影评分查询</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; color: #333; }
+        h1 { color: #0056b3; }
+        form { background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        input[type="text"] { width: 70%; padding: 10px; margin-right: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        button { padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        .error-message { color: red; margin-top: 15px; padding: 10px; background-color: #ffe0e0; border: 1px solid red; border-radius: 4px; }
+        .results-container { background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .movie-item { border-bottom: 1px solid #eee; padding: 15px 0; }
+        .movie-item:last-child { border-bottom: none; }
+        .movie-title { font-size: 1.2em; color: #333; font-weight: bold; }
+        .movie-genres { font-size: 0.9em; color: #666; margin-top: 5px; }
+        .movie-stats { font-size: 0.9em; color: #555; margin-top: 5px; }
+        .no-results { text-align: center; color: #777; padding: 20px; }
+    </style>
+</head>
+<body>
+    <h1>耿丹电影评分查询</h1>
+
+    <form method="GET" action="{% url 'movie_search:search' %}">
+        {% csrf_token %} {# Django CSRF 保护 #}
+        <input type="text" name="query" placeholder="输入电影名称进行模糊查询..." value="{{ search_query }}">
+        <button type="submit">查询</button>
+    </form>
+
+    {% if error_message %}
+        <div class="error-message">
+            <p>{{ error_message }}</p>
+        </div>
+    {% endif %}
+
+    {% if search_query and not error_message %}
+        <div class="results-container">
+            <h2>查询结果: "{{ search_query }}"</h2>
+            {% if results %}
+                {% for movie in results %}
+                    <div class="movie-item">
+                        <div class="movie-title">{{ movie.title }}</div>
+                        <div class="movie-genres">类型: {{ movie.genres }}</div>
+                        <div class="movie-stats">
+                            平均评分: <strong>{{ movie.average_rating }}</strong> (共 {{ movie.rating_count }} 人评分)
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-results">没有找到匹配的电影。</p>
+            {% endif %}
+        </div>
+    {% elif not search_query and not error_message %}
+        <div class="results-container">
+            <p class="no-results">请输入电影名称进行查询。</p>
+        </div>
+    {% endif %}
+</body>
+</html>
